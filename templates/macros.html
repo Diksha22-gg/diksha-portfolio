@@ -1,0 +1,5 @@
+{% macro text(value, visible, tag='p', cls='') -%}
+  {%- if visible(value) -%}
+  <{{ tag }} class="{{ cls }}{% if value.startswith('[') %} todo{% endif %}">{{ value }}</{{ tag }}>
+  {%- endif -%}
+{%- endmacro %}

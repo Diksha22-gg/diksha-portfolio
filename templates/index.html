@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% from "macros.html" import text %}
+{% block main %}
+<section class="hero">
+  <canvas class="rosette" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <h1>{% for word in profile.full_name.split() %}<span>{{ word }}</span> {% endfor %}</h1>
+    <p class="identity">{{ profile.role }} and {{ profile.focus|lower }}</p>
+    <p class="tagline">{{ profile.tagline }}</p>
+    <p class="actions">
+      <a class="button" href="#projects">Explore projects</a>
+      <a class="button ghost" href="#contact">Contact me</a>
+      {% if profile.resume_url %}<a class="button ghost" href="{{ profile.resume_url }}">Download résumé</a>{% endif %}
+    </p>
+  </div>
+</section>
+
+<section id="about" class="section split">
+  <h2>About me</h2>
+  <div>
+    <p class="lead">{{ c.ABOUT.lead }}</p>
+    <dl class="rows">
+      {% for heading, body in c.ABOUT.parts %}
+      <div class="reveal"><dt>{{ heading }}</dt><dd>{{ body }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section id="skills" class="section">
+  <h2>Technical skills</h2>
+  <p class="note">Three marks show where I am: learning, practising, comfortable.</p>
+  <div class="skill-grid">
+    {% for group, items in c.SKILLS %}
+    <div class="skill-group reveal">
+      <h3>{{ group }}</h3>
+      <ul>
+        {% for name, level in items %}
+        <li><span>{{ name }}</span>
+          <span class="meter level-{{ level }}" role="img" aria-label="{{ ['Learning','Practising','Comfortable'][level-1] }}"><i></i><i></i><i></i></span></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="projects" class="section">
+  <h2>Projects</h2>
+  <div class="projects">
+    {% for p in c.PROJECTS %}
+    <article class="card{% if loop.first %} featured{% endif %} reveal">
+      <div class="card-body">
+        <p class="kind">{{ p.kind }}</p>
+        <h3><a href="{{ url_for('project', slug=p.slug) }}">{{ p.title }}</a></h3>
+        <p>{{ p.summary }}</p>
+        <ul class="tags">{% for t in p.tech if visible(t) %}<li{% if t.startswith('[') %} class="todo"{% endif %}>{{ t }}</li>{% endfor %}</ul>
+        <p class="links">
+          <a href="{{ url_for('project', slug=p.slug) }}">Read the case study</a>
+          {% if p.repo %}
+<a href="{{ p.repo }}" rel="noopener">View code on GitHub</a>
+{% endif %}
+        </p>
+      </div>
+      {% if p.demo %}
+      <form class="demo" novalidate>
+        <h4>Try the idea</h4>
+        <p>Pick a secret number. The verifier gets a sealed commitment to it, not the number.</p>
+        <label for="secret">Your secret (whole number)</label>
+        <div class="demo-input">
+          <input id="secret" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4">
+          <button class="button" type="submit">Seal and check</button>
+        </div>
+        <dl class="ledger" aria-live="polite">
+          <div><dt>Allowed range</dt><dd>0 to 10</dd></div>
+          <div><dt>Commitment</dt><dd data-out="commitment">not sealed yet</dd></div>
+          <div><dt>Result</dt><dd data-out="result">waiting</dd></div>
+        </dl>
+        <p class="fineprint">An illustration with tiny numbers, run in your browser. The range check here is a plain comparison, not a zero-knowledge proof.</p>
+        <noscript><p>This demo needs JavaScript.</p></noscript>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="experience" class="section split">
+  <h2>Experience</h2>
+  <div>
+    {% for job in c.EXPERIENCE %}
+    <article class="reveal">
+      <h3>{{ job.company }}</h3>
+      {{ text(job.role, visible, cls='strong') }}
+      {{ text(job.period, visible, cls='note') }}
+      <ul class="points">{% for point in job.points if visible(point) %}<li{% if point.startswith('[') %} class="todo"{% endif %}>{{ point }}</li>{% endfor %}</ul>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="research" class="section research">
+  <h2>Research</h2>
+  <article class="paper reveal">
+    <p class="status">{{ c.RESEARCH.status }}</p>
+    <h3>{{ c.RESEARCH.title }}</h3>
+    <p class="note">{{ c.RESEARCH.author }}{% if c.RESEARCH.venue %}, {{ c.RESEARCH.venue }}{% endif %}</p>
+    {{ text(c.RESEARCH.summary, visible) }}
+  </article>
+</section>
+
+<section id="achievements" class="section split">
+  <h2>Achievements</h2>
+  <div>
+    <ul class="ledger-list">
+      {% for title, tag, body in c.ACHIEVEMENTS %}
+      <li class="reveal"><div><h3>{{ title }}</h3>{{ text(body, visible) }}</div><span>{{ tag }}</span></li>
+      {% endfor %}
+    </ul>
+    <h3 class="subhead">Courses and job simulations</h3>
+    <ul class="courses">{% for title, by in c.COURSES %}<li><span>{{ title }}</span><span class="note">{{ by }}</span></li>{% endfor %}</ul>
+  </div>
+</section>
+
+<section id="education" class="section education">
+  <h2>Education</h2>
+  <div class="reveal">
+    <h3>{{ profile.degree }}</h3>
+    <p>{{ profile.college }}</p>
+    <p class="note">{{ profile.years }}</p>
+  </div>
+  <p class="cgpa reveal"><strong>{{ profile.cgpa }}</strong> CGPA</p>
+</section>
+
+<section id="contact" class="section contact split">
+  <div class="contact-links">
+    <a href="mailto:dikshugopi07@gmail.com">dikshugopi07@gmail.com</a>
+
+    <a href="https://www.linkedin.com/in/diksha-gopinathan-8a3a98320"
+       target="_blank" rel="noopener noreferrer">LinkedIn</a>
+
+    <a href="https://github.com/Diksha22-gg"
+       target="_blank" rel="noopener noreferrer">GitHub</a>
+</div>
+  <form id="contact-form" method="post" action="{{ url_for('contact') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label for="name">Name</label>
+    <input id="name" name="name" autocomplete="name" maxlength="80" required>
+    <p class="error" data-error="name"></p>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+    <p class="error" data-error="email"></p>
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="5" maxlength="2000" required></textarea>
+    <p class="error" data-error="message"></p>
+    <button class="button" type="submit" disabled>Send message</button>
+    <p class="form-status" role="status"></p>
+    <noscript><p>The form needs JavaScript. Please email me instead.</p></noscript>
+  </form>
+</section>
+{% endblock %}

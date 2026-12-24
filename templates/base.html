@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ profile.full_name }}, cybersecurity portfolio{% endblock %}</title>
+  <meta name="description" content="Portfolio of {{ profile.full_name }}, computer science student focused on cybersecurity and privacy engineering.">
+  <meta name="theme-color" content="#f6f2e9">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">{{ profile.full_name }}</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Main">
+      {% for id, label in [('about','About'), ('skills','Skills'), ('projects','Projects'), ('experience','Experience'), ('research','Research'), ('achievements','Achievements'), ('contact','Contact')] %}
+      <a href="{{ url_for('home') }}#{{ id }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main">{% block main %}{% endblock %}</main>
+  <footer class="site-footer">
+    <p>{{ profile.full_name }}, {{ profile.city }}</p>
+    <p><a href="mailto:{{ profile.email }}">Email</a> <a href="{{ profile.linkedin }}" rel="noopener">LinkedIn</a> <a href="{{ profile.github }}" rel="noopener">GitHub</a></p>
+  </footer>
+  <a class="to-top" href="#main" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </a>
+  <div class="cursor-ring" aria-hidden="true"></div>
+</body>
+</html>
